@@ -36,7 +36,11 @@ video{width:100%;max-height:100%;background:#000}
 #play svg{margin-left:6px}
 #again{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;background:rgba(255,255,255,.12);color:#ffe3b8;font-weight:500;padding:10px 22px}
 #hint{position:absolute;top:calc(28px + env(safe-area-inset-top));left:0;right:0;display:none;flex-direction:column;align-items:center;gap:6px;color:#ffe3b8;font-size:14px;opacity:.85}
-@media (orientation:portrait){#hint{display:flex}}
+@media (orientation:portrait){
+  #stage video{position:absolute;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;max-height:none;object-fit:contain;transform:translate(-50%,-50%) rotate(90deg)}
+  #play{transform:rotate(90deg)}
+  #again{bottom:auto;top:50%;left:calc(22px + env(safe-area-inset-left));transform:translateY(-50%) rotate(90deg)}
+}
 </style>
 </head>
 <body>
@@ -57,7 +61,7 @@ video{width:100%;max-height:100%;background:#000}
   <video id="v" playsinline webkit-playsinline preload="auto"></video>
   <button id="play" type="button"><span class="btn"><svg width="30" height="34" viewBox="0 0 30 34"><path fill="#2a140c" d="M0 0l30 17L0 34z"/></svg></span>Press play ♥</button>
   <button id="again" type="button">Watch again</button>
-  <div id="hint"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffe3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" transform="rotate(-90 12 12)"/><path d="M3 8a9 9 0 0 1 4-4"/><path d="M3 4v4h4"/></svg><span>Turn your phone sideways</span></div>
+  <div id="hint" style="display:none"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffe3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" transform="rotate(-90 12 12)"/><path d="M3 8a9 9 0 0 1 4-4"/><path d="M3 4v4h4"/></svg><span>Turn your phone sideways</span></div>
 </div>
 
 <script>
@@ -116,11 +120,12 @@ video{width:100%;max-height:100%;background:#000}
   var hint=document.getElementById('hint'), v=document.getElementById('v'), play=document.getElementById('play'), again=document.getElementById('again');
   function goFull(){
     try{
-      if(v.requestFullscreen){ v.requestFullscreen().then(function(){ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){ if(v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }); }
-      else if(v.webkitEnterFullscreen){ v.webkitEnterFullscreen(); }
+      var st=document.getElementById('stage'); if(st.requestFullscreen && !/iPhone|iPad|iPod/.test(navigator.userAgent)){ st.requestFullscreen().then(function(){ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }).catch(function(){}); }
+
     }catch(e){}
   }
-  play.addEventListener('click',function(){ v.play(); goFull(); play.style.display='none'; hint.style.display='none'; });
+  play.addEventListener('click',function(){ v.play(); goFull(); play.style.display='none';  });
+  v.addEventListener('click',function(){ if(v.paused){v.play();} else {v.pause();} });
   v.addEventListener('ended',function(){ again.style.display='block'; });
   again.addEventListener('click',function(){ again.style.display='none'; v.currentTime=0; v.play(); goFull(); });
 })();
